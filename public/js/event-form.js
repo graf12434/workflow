@@ -34,6 +34,10 @@ document.body.insertAdjacentHTML(
           </span>
         </label>
         <label class="wide">Примітка<textarea id="eventNote" rows="3" placeholder="Умови, відповідальний, що змінилось"></textarea></label>
+        <label class="wide nobr-check">
+          <input id="eventNoBr" type="checkbox" />
+          <span><b>Без БР</b><small>Запис неофіційний — висітиме на видноті, доки не оформите. Оформили — зніміть галочку.</small></span>
+        </label>
       </form>
       <footer class="drawer-foot">
         <p id="eventMessage" class="message" role="status"></p>
@@ -53,7 +57,8 @@ const fields = {
   serial: $("eventSerial"),
   name: $("eventName"),
   area: $("eventArea"),
-  note: $("eventNote")
+  note: $("eventNote"),
+  noBr: $("eventNoBr")
 };
 window.DatePicker?.enhance(fields.date);
 applyPermissions(layer);
@@ -187,7 +192,8 @@ form.addEventListener("submit", async (event) => {
     serial_number: fields.serial.value.trim(),
     area: fields.area.value,
     action_type: fields.action.value,
-    note: fields.note.value.trim() || null
+    note: fields.note.value.trim() || null,
+    no_br: fields.noBr.checked
   };
 
   const missing = [
@@ -260,6 +266,7 @@ export function openEventForm({ record = null, device = null, action = "", saved
   fields.serial.value = record?.serial_number || device?.serial_number || "";
   fields.name.value = record?.name || "";
   fields.note.value = record?.note || "";
+  fields.noBr.checked = Boolean(record?.no_br);
 
   renderSerialHints();
   const matched = renderDeviceHint();

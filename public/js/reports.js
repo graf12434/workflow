@@ -90,7 +90,8 @@ function journalRows() {
   const action = $("journalAction").value;
   return state.records.filter((record) => {
     const date = parseDate(record.date);
-    return (!from || date >= from) && (!to || date <= to) && (!action || record.action_type === action);
+    return (!from || date >= from) && (!to || date <= to) &&
+      (!action || (action === "nobr" ? record.no_br : record.action_type === action));
   });
 }
 
@@ -107,7 +108,7 @@ function updateJournalPreview() {
   renderSample($("journalSample"), rows, (record) => `
     <li class="sample-row">
       <span class="sample-main"><b>${escapeHtml(record.asset)}</b><span>${formatDate(record.date)} · ${escapeHtml(record.area)}</span></span>
-      ${actionPill(record.action_type)}
+      ${actionPill(record.action_type)}${record.no_br ? '<span class="nobr-stamp">Без БР</span>' : ""}
     </li>`);
   setMessage($("journalPreview"), `У звіт потрапить ${count} ${plural(count, "подія", "події", "подій")}`);
   $("printJournal").disabled = !count;
@@ -130,7 +131,7 @@ function printJournal() {
         <td>${escapeHtml(record.serial_number)}</td>
         <td>${escapeHtml(record.name)}</td>
         <td>${escapeHtml(record.area)}</td>
-        <td>${kit().badge(`action-${record.action_type}`, escapeHtml(ACTIONS[record.action_type] || record.action_type))}</td>
+        <td>${kit().badge(`action-${record.action_type}`, escapeHtml(ACTIONS[record.action_type] || record.action_type))}${record.no_br ? " " + kit().badge("nobr", "Без БР") : ""}</td>
         <td>${escapeHtml(record.note || "")}</td>
       </tr>`
     )
@@ -138,7 +139,7 @@ function printJournal() {
 
   printDocument(
     "Звіт по журналу подій",
-    `${period}${action ? ` · Дія: ${ACTIONS[action]}` : ""} · Подій: ${rows.length}`,
+    `${period}${action ? ` · ${action === "nobr" ? "Лише «Без БР»" : `Дія: ${ACTIONS[action]}`}` : ""} · Подій: ${rows.length}`,
     `<table><thead><tr><th>Дата</th><th>Засіб</th><th>Серійний №</th><th>Позиція</th><th>Район</th><th>Дія</th><th>Примітка</th></tr></thead>
       <tbody>${body}</tbody></table>`
   );
@@ -169,7 +170,8 @@ $("equipmentStatus").innerHTML =
   STATUSES.map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
 $("journalAction").innerHTML =
   '<option value="">Усі дії</option>' +
-  Object.entries(ACTIONS).map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
+  Object.entries(ACTIONS).map(([value, label]) => `<option value="${value}">${label}</option>`).join("") +
+  '<option value="nobr">Лише «Без БР»</option>';
 
 $("variantTiles").addEventListener("change", updateEquipmentPreview);
 $("equipmentStatus").addEventListener("change", updateEquipmentPreview);

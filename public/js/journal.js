@@ -18,7 +18,8 @@ const filters = {
 
 filters.action.insertAdjacentHTML(
   "beforeend",
-  Object.entries(ACTIONS).map(([value, label]) => `<option value="${value}">${label}</option>`).join("")
+  Object.entries(ACTIONS).map(([value, label]) => `<option value="${value}">${label}</option>`).join("") +
+    '<option value="nobr">Лише «Без БР»</option>'
 );
 
 function filteredRecords() {
@@ -32,7 +33,7 @@ function filteredRecords() {
     const text = [record.asset, record.name, record.serial_number, record.area, record.note].join(" ").toLowerCase();
     return (
       (!query || text.includes(query)) &&
-      (!action || record.action_type === action) &&
+      (!action || (action === "nobr" ? record.no_br : record.action_type === action)) &&
       (!from || date >= from) &&
       (!to || date <= to)
     );
@@ -52,17 +53,7 @@ function weekStats() {
   });
   const keys = new Set(days.map((day) => day.key));
   const weekRecords = state.records.filter((record) => keys.has(record.date));
-
-  const prevStart = new Date(today);
-  prevStart.setDate(prevStart.getDate() - 13);
-  const prevEnd = new Date(today);
-  prevEnd.setDate(prevEnd.getDate() - 7);
-  const prevCount = state.records.filter((record) => {
-    const date = parseDate(record.date);
-    return date >= prevStart && date <= prevEnd;
-  }).length;
-
-  return { days, weekRecords, prevCount };
+  return { days, weekRecords };
 }
 
 function renderSummary() {
@@ -71,8 +62,7 @@ function renderSummary() {
   const inRepair = equipment.filter((item) => item.status === "repair").length;
   const deployed = deployedNow();
   const areaCount = new Set(deployed.map((record) => record.area)).size;
-  const { days, weekRecords, prevCount } = weekStats();
-  const diff = weekRecords.length - prevCount;
+  const { days, weekRecords } = weekStats();
 
   $("kpiTotal").textContent = equipment.length;
   $("kpiTotalSub").textContent = `${inRepair} у ремонті`;
@@ -84,10 +74,7 @@ function renderSummary() {
   $("kpiDeployedSub").textContent = areaCount
     ? `у ${areaCount} ${plural(areaCount, "районі", "районах", "районах")}`
     : "жоден не розгорнутий";
-  $("kpiWeek").textContent = weekRecords.length;
-  $("kpiWeekSub").innerHTML = diff
-    ? `<b>${diff > 0 ? "+" : "−"}${Math.abs(diff)}</b> до попередніх 7 днів (${prevCount})`
-    : `як і попередні 7 днів (${prevCount})`;
+  renderNoBr();
 
   const last = state.records[0];
   $("journalSummary").textContent = last
@@ -179,11 +166,11 @@ function renderRecords() {
 
   $("recordsBody").innerHTML = rows
     .map(
-      (record) => `<tr>
+      (record) => `<tr${record.no_br ? ' class="is-nobr"' : ""}>
         <td class="num">${formatDate(record.date)}</td>
         <td class="cell-asset"><span class="cell-strong">${escapeHtml(record.asset)}</span><span class="cell-sub">№ ${serialCell(record)}</span></td>
         <td><span class="cell-type">${escapeHtml(record.name)}</span><span class="cell-sub">${escapeHtml(record.area)}</span></td>
-        <td>${actionPill(record.action_type)}</td>
+        <td>${actionPill(record.action_type)}${record.no_br ? '<span class="nobr-stamp">Без БР</span>' : ""}</td>
         <td class="note-cell" title="${escapeHtml(record.note || "")}">${escapeHtml(record.note || "")}</td>
         <td class="col-actions">
           <div class="row-actions">
@@ -227,6 +214,29 @@ function renderRepairs() {
       </li>`;
     })
     .join("");
+}
+
+// Неофіційні записи ("Без БР") — на видноті, доки їх не оформлять
+const NOBR_SHOWN = 3;
+
+function renderNoBr() {
+  const items = state.records
+    .filter((record) => record.no_br)
+    .sort((a, b) => `${a.date} ${a.created_at}`.localeCompare(`${b.date} ${b.created_at}`));
+  $("noBrCard").classList.toggle("is-alert", items.length > 0);
+  $("kpiNoBr").textContent = items.length;
+  $("noBrShow").hidden = !items.length;
+  if (!items.length) {
+    $("noBrList").innerHTML = '<li class="nobr-done">Усі записи оформлені</li>';
+    return;
+  }
+  const shown = items.slice(0, NOBR_SHOWN).map((record) => `
+    <li><button type="button" class="nobr-item" data-nobr="${record.id}" title="Відкрити запис">
+      <span class="num">${formatDate(record.date).slice(0, 5)}</span>
+      <span class="nobr-item-text">${escapeHtml(record.asset)} · ${escapeHtml(ACTIONS[record.action_type] || record.action_type)}</span>
+    </button></li>`);
+  if (items.length > NOBR_SHOWN) shown.push(`<li class="nobr-more">і ще ${items.length - NOBR_SHOWN}</li>`);
+  $("noBrList").innerHTML = shown.join("");
 }
 
 function render() {
@@ -301,6 +311,22 @@ $("repairList").addEventListener("click", (event) => {
   const device = state.equipment.find((item) => item.id === button.dataset.return);
   if (device) openEventForm({ device, action: "returned", saved });
 });
+
+$("noBrList").addEventListener("click", (event) => {
+  const id = event.target.closest("[data-nobr]")?.dataset.nobr;
+  const record = id && state.records.find((item) => item.id === id);
+  if (!record) return;
+  if (can("edit")) openEventForm({ record, saved });
+  else showNoBrInTable();
+});
+
+function showNoBrInTable() {
+  filters.action.value = "nobr";
+  renderRecords();
+  $("journalTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("noBrShow").addEventListener("click", showNoBrInTable);
 
 $("newEventButton").addEventListener("click", () => openEventForm({ saved }));
 Object.values(filters).forEach((input) => input.addEventListener("input", renderRecords));

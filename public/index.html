@@ -10,8 +10,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Amatic+SC:wght@700&family=Neucha&family=Kurale&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=20261125-4" />
-    <script src="./theme-init.js?v=20261124-11"></script>
+    <link rel="stylesheet" href="./styles.css?v=20261130-4" />
+    <script src="./theme-init.js?v=20261130-1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
   </head>
   <body class="is-guest">
@@ -79,10 +79,11 @@
             <strong id="kpiDeployed" class="kpi-value">0</strong>
             <span id="kpiDeployedSub" class="kpi-sub"></span>
           </div>
-          <div class="kpi">
-            <span class="kpi-label">Подій за 7 днів</span>
-            <strong id="kpiWeek" class="kpi-value">0</strong>
-            <span id="kpiWeekSub" class="kpi-sub"></span>
+          <div id="noBrCard" class="kpi kpi-nobr">
+            <span class="kpi-label">Без БР</span>
+            <strong id="kpiNoBr" class="kpi-value">0</strong>
+            <ul id="noBrList" class="nobr-list"></ul>
+            <button id="noBrShow" class="nobr-show" type="button" hidden>Показати всі в таблиці</button>
           </div>
         </section>
 
@@ -169,8 +170,8 @@
     </div>
 
     <script src="./supabase-config.js?v=20260831-6"></script>
-    <script src="./date-picker.js?v=20261124-11"></script>
+    <script src="./date-picker.js?v=20261130-1"></script>
     <script src="./pill-nav.js?v=20260929-2"></script>
-    <script type="module" src="./js/journal.js?v=20261124-11"></script>
+    <script type="module" src="./js/journal.js?v=20261130-1"></script>
   </body>
 </html>

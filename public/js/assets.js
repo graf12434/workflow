@@ -163,7 +163,7 @@ function openCard(id) {
         .map(
           (record) => `
           <li class="timeline-item">
-            <div class="timeline-head">${actionPill(record.action_type)}<time>${formatDate(record.date)}</time></div>
+            <div class="timeline-head">${actionPill(record.action_type)}${record.no_br ? '<span class="nobr-stamp">Без БР</span>' : ""}<time>${formatDate(record.date)}</time></div>
             <div class="timeline-body">${escapeHtml(record.area)} · ${escapeHtml(record.name)}</div>
             ${record.note ? `<p class="timeline-note">${escapeHtml(record.note)}</p>` : ""}
           </li>`

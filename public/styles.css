@@ -2937,3 +2937,213 @@ body.is-guest .brand {
 [data-theme="machinarium"] .app-shell {
   padding-bottom: clamp(180px, 34vh, 400px);
 }
+
+/* ---------- "Без БР": неофіційні записи, які треба оформити ---------- */
+.nobr-stamp {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 2px solid var(--red);
+  border-radius: 4px;
+  color: var(--red);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+}
+
+/* Рядок журналу */
+tbody tr.is-nobr td {
+  background: color-mix(in srgb, var(--red) 11%, var(--panel));
+}
+
+tbody tr.is-nobr td:first-child {
+  box-shadow: inset 4px 0 0 var(--red);
+}
+
+tbody tr.is-nobr:hover td {
+  background: color-mix(in srgb, var(--red) 16%, var(--panel));
+}
+
+/* Картка в зведенні */
+.kpi-nobr {
+  align-content: start;
+}
+
+.kpi-nobr.is-alert {
+  background: color-mix(in srgb, var(--red) 13%, var(--panel));
+  box-shadow: inset 0 0 0 2px var(--red);
+}
+
+.kpi-nobr.is-alert .kpi-label,
+.kpi-nobr.is-alert .kpi-value {
+  color: var(--red);
+}
+
+.kpi-nobr.is-alert .kpi-label {
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.kpi-nobr.is-alert .kpi-label::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  vertical-align: 1px;
+  animation: nobr-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes nobr-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-nobr.is-alert .kpi-label::before {
+    animation: none;
+  }
+}
+
+.nobr-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nobr-item {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nobr-item:hover {
+  background: color-mix(in srgb, var(--red) 14%, transparent);
+}
+
+.nobr-item .num {
+  flex-shrink: 0;
+  color: var(--red);
+  font-weight: 700;
+}
+
+.nobr-item-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nobr-more,
+.nobr-done {
+  padding: 2px 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.nobr-show {
+  justify-self: start;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 2px solid var(--red);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--red);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nobr-show:hover {
+  background: var(--red);
+  color: var(--panel);
+}
+
+/* Чекбокс у формі події */
+.nobr-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+
+.nobr-check input {
+  flex-shrink: 0;
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--red);
+}
+
+.nobr-check span {
+  display: grid;
+  gap: 2px;
+}
+
+.nobr-check b {
+  font-size: 0.95rem;
+}
+
+.nobr-check small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.nobr-check:has(input:checked) {
+  border-style: solid;
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+}
+
+.nobr-check:has(input:checked) b {
+  color: var(--red);
+}
+
+/* Є неоформлені — картка "Без БР" ширша за інші */
+@media (min-width: 861px) {
+  .kpi-strip:has(.kpi-nobr.is-alert) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.8fr);
+  }
+}
+
+.nobr-list li,
+.nobr-item-text {
+  min-width: 0;
+}
+
+.nobr-item-text {
+  flex: 1 1 auto;
+}
+
+/* Виділення рядка — і в закріпленій колонці кнопок, у будь-якій темі */
+:root tbody tr.is-nobr td.col-actions {
+  background: color-mix(in srgb, var(--red) 11%, var(--panel));
+}
+
+:root tbody tr.is-nobr:hover td.col-actions {
+  background: color-mix(in srgb, var(--red) 16%, var(--panel));
+}

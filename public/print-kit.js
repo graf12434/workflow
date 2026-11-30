@@ -80,6 +80,7 @@
     .status-destroyed, .action-destroyed { color: #b91c1c; background: #fee2e2; }
     .action-maintenance { color: #6d28d9; background: #ede9fe; }
     .action-returned { color: #166534; background: #dcfce7; }
+    .nobr { color: #ffffff; background: #b91c1c; }
     @media print {
       body { padding: 0; }
       @page { size: A4 landscape; margin: 12mm; }
