@@ -211,7 +211,7 @@ function renderRepairs() {
           <a class="repair-name" href="./assets.html?device=${encodeURIComponent(device.id)}">${escapeHtml(device.name)}</a>
           <span class="repair-sub">№ ${escapeHtml(device.serial_number)}</span>
         </span>
-        ${can("create") ? `<button class="repair-return" type="button" data-return="${device.id}" title="Засіб повернувся: подія «Повернення з ремонту», стан — склад роти">Повернуто</button>` : ""}
+        ${can("create") ? `<button class="repair-return" type="button" data-return="${device.id}" title="Засіб повернувся: подія «Повернуто з ремонту», стан — склад роти">Повернуто</button>` : ""}
       </li>`;
     });
   if (items.length > OVERVIEW_SHOWN) {

@@ -76,12 +76,12 @@ export const STATUS_LABELS = Object.fromEntries(STATUSES);
 export const OWNERSHIP = { company: "Майно роти", regiment: "Майно полка", community: "Майно громади" };
 
 export const ACTIONS = {
-  deploy: "Розгортання",
-  recover: "Згортання",
-  relocate: "Переміщення",
-  repair: "Ремонт",
-  returned: "Повернення з ремонту",
-  maintenance: "Обслуговування",
+  deploy: "Розгорнуто",
+  recover: "Згорнуто",
+  relocate: "Переміщено",
+  repair: "Відправлено в ремонт",
+  returned: "Повернуто з ремонту",
+  maintenance: "Обслуговано",
   destroyed: "Знищено"
 };
 
