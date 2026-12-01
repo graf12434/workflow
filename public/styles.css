@@ -1433,7 +1433,7 @@ tbody tr:hover td {
 /* ---------- Зведення: один блок, розділений тонкими лініями ---------- */
 .kpi-strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--panel);
@@ -1442,11 +1442,20 @@ tbody tr:hover td {
 
 .kpi {
   display: grid;
-  gap: 6px;
-  align-content: start;
-  padding: 18px 20px;
+  gap: 4px;
+  align-content: center;
+  padding: 12px 16px;
   color: inherit;
   text-decoration: none;
+}
+
+/* Цифра й підпис — в один рядок */
+.kpi-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
 }
 
 .kpi + .kpi {
@@ -1468,7 +1477,7 @@ a.kpi:hover {
 }
 
 .kpi-value {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -1477,7 +1486,7 @@ a.kpi:hover {
 
 /* Відповідь журналу — скільки засобів зараз на позиціях — найбільша цифра, з лаймовою позначкою */
 .kpi--lead .kpi-value {
-  font-size: 2.25rem;
+  font-size: 1.75rem;
   font-weight: 700;
 }
 
@@ -2151,18 +2160,6 @@ body.has-layer {
     min-height: 44px;
   }
 
-  .kpi-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .kpi:nth-child(3) {
-    border-left: 0;
-  }
-
-  .kpi:nth-child(n + 3) {
-    border-top: 1px solid var(--line);
-  }
-
   .reports-grid,
   .auth-view {
     grid-template-columns: 1fr;
@@ -2201,15 +2198,15 @@ body.has-layer {
   }
 
   .kpi {
-    padding: 14px 16px;
+    padding: 10px 12px;
   }
 
   .kpi-value {
-    font-size: 1.5rem;
+    font-size: 1.375rem;
   }
 
   .kpi--lead .kpi-value {
-    font-size: 1.875rem;
+    font-size: 1.5rem;
   }
 
   .drawer {
@@ -2297,67 +2294,52 @@ body.has-layer {
 
 /* ---------- Засоби в ремонті (журнал) ---------- */
 .repair-watch {
-  padding: 14px 16px 16px;
   border-color: var(--amber-line);
   box-shadow: inset 3px 0 0 var(--amber);
 }
 
-.repair-watch .panel-head {
-  margin-bottom: 12px;
-}
-
-.repair-watch .panel-head h2 {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+.overview .repair-watch .ov-head h2 {
   color: var(--amber);
 }
 
 .repair-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
-  gap: 6px;
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Один засіб — один невисокий рядок: дні · назва й деталі · кнопка */
+/* Один засіб — один низький рядок: дні · назва й номер · кнопка */
 .repair-item {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 6px 8px 6px 6px;
+  gap: 8px;
+  padding: 3px 4px 3px 3px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--bg-elevated);
 }
 
 .repair-count {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  height: 44px;
+  min-width: 50px;
+  padding: 3px 6px;
   border-radius: var(--r-sm);
   background: var(--amber-soft);
   color: var(--amber);
-  line-height: 1.1;
-}
-
-.repair-count b {
-  font-size: 1rem;
+  font-size: 0.75rem;
   font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.repair-count small {
-  font-size: 0.6875rem;
-}
-
 .repair-main {
-  display: grid;
-  gap: 1px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -2369,8 +2351,9 @@ body.has-layer {
 }
 
 .repair-name {
+  flex-shrink: 1;
   color: var(--text);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -2380,6 +2363,7 @@ body.has-layer {
 }
 
 .repair-sub {
+  flex-shrink: 0;
   color: var(--muted);
   font-size: 0.75rem;
 }
@@ -2394,9 +2378,21 @@ body.has-layer {
 }
 
 .repair-return {
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
   font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.repair-return:hover {
+  background: var(--surface-hover);
 }
 
 .action-pill.returned {
@@ -2682,7 +2678,7 @@ body.is-guest .brand {
 }
 
 [data-theme="machinarium"] .kpi-value {
-  font-size: 2.25rem;
+  font-size: 1.85rem;
   font-weight: 400;
 }
 
@@ -2806,8 +2802,15 @@ body.is-guest .brand {
 }
 
 [data-theme="machinarium"] .repair-item {
-  border: 2px solid var(--line);
+  border: 1.5px solid var(--line);
   background-color: var(--field-bg);
+}
+
+[data-theme="machinarium"] .repair-return {
+  border-width: 1.5px;
+  font-family: var(--font-head);
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 
 [data-theme="machinarium"] .repair-count {
@@ -2969,13 +2972,10 @@ tbody tr.is-nobr:hover td {
 }
 
 /* Картка в зведенні */
-.kpi-nobr {
-  align-content: start;
-}
-
 .kpi-nobr.is-alert {
-  background: color-mix(in srgb, var(--red) 13%, var(--panel));
-  box-shadow: inset 0 0 0 2px var(--red);
+  border-color: var(--red);
+  background-color: color-mix(in srgb, var(--red) 13%, var(--panel));
+  box-shadow: inset 0 0 0 1px var(--red);
 }
 
 .kpi-nobr.is-alert .kpi-label,
@@ -3060,10 +3060,10 @@ tbody tr.is-nobr:hover td {
 }
 
 .nobr-show {
-  justify-self: start;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 2px solid var(--red);
+  flex-shrink: 0;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1.5px solid var(--red);
   border-radius: var(--r-sm);
   background: transparent;
   color: var(--red);
@@ -3123,10 +3123,94 @@ tbody tr.is-nobr:hover td {
   color: var(--red);
 }
 
-/* Є неоформлені — картка "Без БР" ширша за інші */
-@media (min-width: 861px) {
-  .kpi-strip:has(.kpi-nobr.is-alert) {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.8fr);
+/* ---------- Зведення одним рядком: цифри · у ремонті · без БР ---------- */
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.overview:has(#repairWatch[hidden]) {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+/* Усе оформлено — картка "Без БР" вузька, місце віддаємо ремонту */
+.overview:has(.kpi-nobr:not(.is-alert)) {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.3fr) minmax(0, 0.55fr);
+}
+
+.overview:has(#repairWatch[hidden]):has(.kpi-nobr:not(.is-alert)) {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.55fr);
+}
+
+.ov-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  padding: 10px 12px 12px;
+}
+
+.ov-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+}
+
+.overview .ov-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.ov-count {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-meta {
+  color: var(--red);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ov-more {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.ov-more a {
+  color: inherit;
+}
+
+@media (max-width: 1100px) {
+  .overview,
+  .overview:has(#repairWatch[hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview .kpi-strip {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .overview,
+  .overview:has(#repairWatch[hidden]) {
+    grid-template-columns: 1fr;
+  }
+
+  .repair-return,
+  .nobr-show {
+    min-height: 36px;
   }
 }
 

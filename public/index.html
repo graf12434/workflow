@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Amatic+SC:wght@700&family=Neucha&family=Kurale&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=20261130-4" />
+    <link rel="stylesheet" href="./styles.css?v=20261201-1" />
     <script src="./theme-init.js?v=20261130-1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
   </head>
@@ -52,40 +52,42 @@
         </div>
         <p id="pageMessage" class="message page-message" role="status"></p>
 
-        <section id="repairWatch" class="panel repair-watch" aria-labelledby="repairTitle" hidden>
-          <div class="panel-head">
-            <h2 id="repairTitle">
-              <svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
-              У ремонті
-            </h2>
-            <span id="repairMeta" class="panel-meta"></span>
-          </div>
-          <ul id="repairList" class="repair-list"></ul>
-        </section>
+        <!-- Зведення одним рядком: цифри · у ремонті · без БР -->
+        <div class="overview">
+          <section class="kpi-strip" aria-label="Зведення">
+            <a class="kpi" href="./assets.html">
+              <span class="kpi-label">На обліку</span>
+              <span class="kpi-line"><strong id="kpiTotal" class="kpi-value">0</strong><span id="kpiTotalSub" class="kpi-sub"></span></span>
+            </a>
+            <a class="kpi" href="./assets.html?status=in_formation">
+              <span class="kpi-label">В строю</span>
+              <span class="kpi-line"><strong id="kpiInService" class="kpi-value">0</strong><span id="kpiInServiceSub" class="kpi-sub"></span></span>
+            </a>
+            <div class="kpi kpi--lead">
+              <span class="kpi-label">Розгорнуто зараз</span>
+              <span class="kpi-line"><strong id="kpiDeployed" class="kpi-value">0</strong><span id="kpiDeployedSub" class="kpi-sub"></span></span>
+            </div>
+          </section>
 
-        <section class="kpi-strip" aria-label="Зведення">
-          <a class="kpi" href="./assets.html">
-            <span class="kpi-label">На обліку</span>
-            <strong id="kpiTotal" class="kpi-value">0</strong>
-            <span id="kpiTotalSub" class="kpi-sub"></span>
-          </a>
-          <a class="kpi" href="./assets.html?status=in_formation">
-            <span class="kpi-label">В строю</span>
-            <strong id="kpiInService" class="kpi-value">0</strong>
-            <span id="kpiInServiceSub" class="kpi-sub"></span>
-          </a>
-          <div class="kpi kpi--lead">
-            <span class="kpi-label">Розгорнуто зараз</span>
-            <strong id="kpiDeployed" class="kpi-value">0</strong>
-            <span id="kpiDeployedSub" class="kpi-sub"></span>
-          </div>
-          <div id="noBrCard" class="kpi kpi-nobr">
-            <span class="kpi-label">Без БР</span>
-            <strong id="kpiNoBr" class="kpi-value">0</strong>
+          <section id="repairWatch" class="panel ov-card repair-watch" aria-labelledby="repairTitle" hidden>
+            <div class="ov-head">
+              <h2 id="repairTitle">
+                <svg class="icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+                У ремонті <span id="repairTotal" class="ov-count"></span>
+              </h2>
+              <span id="repairMeta" class="ov-meta"></span>
+            </div>
+            <ul id="repairList" class="repair-list"></ul>
+          </section>
+
+          <section id="noBrCard" class="panel ov-card kpi-nobr" aria-labelledby="noBrTitle">
+            <div class="ov-head">
+              <h2 id="noBrTitle" class="kpi-label">Без БР <span id="kpiNoBr" class="ov-count">0</span></h2>
+              <button id="noBrShow" class="nobr-show" type="button" hidden>Усі в таблиці</button>
+            </div>
             <ul id="noBrList" class="nobr-list"></ul>
-            <button id="noBrShow" class="nobr-show" type="button" hidden>Показати всі в таблиці</button>
-          </div>
-        </section>
+          </section>
+        </div>
 
         <div class="journal-grid">
           <section class="panel journal-panel" aria-labelledby="journalTitle">
@@ -172,6 +174,6 @@
     <script src="./supabase-config.js?v=20260831-6"></script>
     <script src="./date-picker.js?v=20261130-1"></script>
     <script src="./pill-nav.js?v=20260929-2"></script>
-    <script type="module" src="./js/journal.js?v=20261130-1"></script>
+    <script type="module" src="./js/journal.js?v=20261201-1"></script>
   </body>
 </html>

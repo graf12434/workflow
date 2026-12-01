@@ -184,16 +184,19 @@ function renderRecords() {
     .join("");
 }
 
+// У зведенні — найважливіші два рядки, решта — посиланням
+const OVERVIEW_SHOWN = 2;
+
 // Засоби в ремонті — перед очима, щоб не забути відмітити повернення
 function renderRepairs() {
   const items = repairWatch();
   $("repairWatch").hidden = !items.length;
   if (!items.length) return;
   const overdue = items.filter((item) => item.overdue).length;
-  $("repairMeta").textContent = overdue
-    ? `${items.length} · ${overdue} довше ${REPAIR_OVERDUE_DAYS} днів`
-    : `${items.length}`;
-  $("repairList").innerHTML = items
+  $("repairTotal").textContent = items.length;
+  $("repairMeta").textContent = overdue ? `${overdue} довше ${REPAIR_OVERDUE_DAYS} дн.` : "";
+  const rows = items
+    .slice(0, OVERVIEW_SHOWN)
     .map(({ device, event, since, days, overdue: late }) => {
       const where = event ? [event.name, event.area].filter(Boolean).map(escapeHtml).join(" · ") : "";
       const details = [
@@ -201,23 +204,24 @@ function renderRepairs() {
         since ? `з ${formatDate(since)}` : "",
         where || (event ? "" : "без події в журналі")
       ].filter(Boolean).join(" · ");
-      const count = since
-        ? `<b>${days}</b><small>${plural(days, "день", "дні", "днів")}</small>`
-        : "<b>?</b><small>днів</small>";
-      return `<li class="repair-item${late ? " is-overdue" : ""}" title="${escapeHtml(device.name)} — ${since ? daysLabel(days) : "дата невідома"} у ремонті">
+      const count = since ? `${days} дн.` : "? дн.";
+      return `<li class="repair-item${late ? " is-overdue" : ""}" title="${escapeHtml(device.name)} — ${since ? daysLabel(days) : "дата невідома"} у ремонті · ${details}">
         <span class="repair-count">${count}</span>
         <span class="repair-main">
           <a class="repair-name" href="./assets.html?device=${encodeURIComponent(device.id)}">${escapeHtml(device.name)}</a>
-          <span class="repair-sub">${details}</span>
+          <span class="repair-sub">№ ${escapeHtml(device.serial_number)}</span>
         </span>
-        ${can("create") ? `<button class="ghost-button repair-return" type="button" data-return="${device.id}" title="Засіб повернувся: подія «Повернення з ремонту», стан — склад роти">Повернуто</button>` : ""}
+        ${can("create") ? `<button class="repair-return" type="button" data-return="${device.id}" title="Засіб повернувся: подія «Повернення з ремонту», стан — склад роти">Повернуто</button>` : ""}
       </li>`;
-    })
-    .join("");
+    });
+  if (items.length > OVERVIEW_SHOWN) {
+    rows.push(`<li class="ov-more"><a href="./assets.html?status=repair">і ще ${items.length - OVERVIEW_SHOWN} — усі в ремонті</a></li>`);
+  }
+  $("repairList").innerHTML = rows.join("");
 }
 
 // Неофіційні записи ("Без БР") — на видноті, доки їх не оформлять
-const NOBR_SHOWN = 3;
+const NOBR_SHOWN = OVERVIEW_SHOWN;
 
 function renderNoBr() {
   const items = state.records
@@ -235,7 +239,7 @@ function renderNoBr() {
       <span class="num">${formatDate(record.date).slice(0, 5)}</span>
       <span class="nobr-item-text">${escapeHtml(record.asset)} · ${escapeHtml(ACTIONS[record.action_type] || record.action_type)}</span>
     </button></li>`);
-  if (items.length > NOBR_SHOWN) shown.push(`<li class="nobr-more">і ще ${items.length - NOBR_SHOWN}</li>`);
+  if (items.length > NOBR_SHOWN) shown.push(`<li class="ov-more">і ще ${items.length - NOBR_SHOWN}</li>`);
   $("noBrList").innerHTML = shown.join("");
 }
 
