@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./senior.css?v=20261205-1" />
+    <link rel="stylesheet" href="./senior.css?v=20261205-2" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
   </head>
   <body class="is-guest">
@@ -55,7 +55,21 @@
       </section>
     </main>
 
+    <!-- Нові роботи з часу останнього ознайомлення: закривається лише кнопкою "Ознайомлений" -->
+    <div id="newWorks" class="s-alert-layer" role="alertdialog" aria-modal="true" aria-labelledby="newWorksTitle" aria-describedby="newWorksLead" hidden>
+      <section class="s-alert">
+        <div class="s-alert-head">
+          <span class="s-alert-mark">Нове</span>
+          <h2 id="newWorksTitle"></h2>
+        </div>
+        <p id="newWorksLead" class="s-alert-lead">Після вашого останнього ознайомлення внесено:</p>
+        <ul id="newWorksList" class="s-alert-list"></ul>
+        <p id="newWorksMessage" class="s-message" role="status"></p>
+        <button id="newWorksAck" class="s-primary" type="button">Ознайомлений</button>
+      </section>
+    </div>
+
     <script src="./supabase-config.js?v=20260831-6"></script>
-    <script type="module" src="./js/senior.js?v=20261205-1"></script>
+    <script type="module" src="./js/senior.js?v=20261205-3"></script>
   </body>
 </html>

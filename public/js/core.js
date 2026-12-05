@@ -31,7 +31,7 @@ const PERMISSIONS = {
   guest: { create: false, edit: false, delete: false, admin: false }
 };
 
-const ROLE_LABELS = { admin: "Адміністратор", operator: "Оператор", viewer: "Перегляд", senior: "Старший", guest: "Гість" };
+const ROLE_LABELS = { admin: "Адміністратор", operator: "Оператор", viewer: "Перегляд", senior: "ТГр", guest: "Гість" };
 
 export function role() {
   return String(state.profile?.role || "guest").trim().toLowerCase();

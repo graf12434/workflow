@@ -452,3 +452,146 @@ button {
     width: auto;
   }
 }
+
+/* ---------- Нагадування про нові роботи ---------- */
+body.has-alert {
+  overflow: hidden;
+}
+
+.s-alert-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(20, 26, 34, 0.6);
+}
+
+.s-alert {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 560px);
+  max-height: calc(100vh - 32px);
+  padding: 22px 24px 24px;
+  border-top: 6px solid var(--red);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: s-alert-in 0.22s ease-out;
+}
+
+@keyframes s-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-alert {
+    animation: none;
+  }
+}
+
+.s-alert-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.s-alert-mark {
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.s-alert-head h2 {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.s-alert-lead {
+  margin: 0;
+  color: var(--muted);
+}
+
+.s-alert-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.s-alert-list li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.s-alert-date {
+  font-variant-numeric: tabular-nums;
+}
+
+.s-alert-asset {
+  font-weight: 500;
+}
+
+.s-primary {
+  justify-self: end;
+  min-height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.s-primary:hover {
+  background: #17304f;
+}
+
+.s-primary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.s-primary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .s-alert {
+    padding: 18px 16px 18px;
+  }
+
+  .s-alert-list li {
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+  }
+
+  .s-alert-date {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
+  .s-primary {
+    justify-self: stretch;
+  }
+}

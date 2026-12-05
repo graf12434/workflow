@@ -103,6 +103,46 @@ document.addEventListener("click", (event) => {
   render();
 });
 
+/* ---------- Нові роботи: нагадування й "Ознайомлений" ---------- */
+
+function showNewWorks(fresh) {
+  $("newWorksTitle").textContent = `${fresh.length} ${plural(fresh.length, "нова робота", "нові роботи", "нових робіт")}`;
+  $("newWorksList").innerHTML = fresh
+    .map((work) => `<li>
+      <span class="s-alert-date">${formatDate(work.date)}</span>
+      <span class="s-alert-asset">${escapeHtml(work.asset)}</span>
+      <span class="s-action ${work.action_type}">${ACTIONS[work.action_type]}</span>
+    </li>`)
+    .join("");
+  setMessage($("newWorksMessage"), "");
+  $("newWorks").hidden = false;
+  document.body.classList.add("has-alert");
+  $("newWorksAck").focus();
+
+  $("newWorksAck").onclick = async () => {
+    $("newWorksAck").disabled = true;
+    const { error } = await db.rpc("ack_senior_works", { ids: fresh.map((work) => work.id) });
+    $("newWorksAck").disabled = false;
+    if (error) {
+      setMessage($("newWorksMessage"), `Не вдалося зберегти: ${error.message}. Спробуйте ще раз.`, true);
+      return;
+    }
+    fresh.forEach((work) => (work.is_new = false));
+    $("newWorks").hidden = true;
+    document.body.classList.remove("has-alert");
+  };
+}
+
+// Нагадування закривається лише кнопкою; фокус не виходить за його межі
+document.addEventListener("keydown", (event) => {
+  if ($("newWorks").hidden) return;
+  if (event.key === "Escape") event.preventDefault();
+  if (event.key === "Tab") {
+    event.preventDefault();
+    $("newWorksAck").focus();
+  }
+});
+
 /* ---------- Завантаження ---------- */
 
 initPage(async () => {
@@ -112,4 +152,6 @@ initPage(async () => {
   const now = new Date();
   $("seniorAsOf").textContent = `Станом на ${formatDate(todayISO())}, ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
   render();
+  const fresh = works.filter((work) => work.is_new);
+  if (fresh.length) showNewWorks(fresh);
 }).catch((error) => setMessage($("pageMessage"), error.message, true));
