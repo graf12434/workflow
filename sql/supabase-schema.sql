@@ -4,7 +4,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
   display_name text,
-  role text not null default 'viewer' check (role in ('admin', 'operator', 'viewer')),
+  role text not null default 'viewer' check (role in ('admin', 'operator', 'viewer', 'senior')),
   created_at timestamptz not null default now()
 );
 
@@ -309,4 +309,4 @@ using (public.get_my_role() = 'admin');
 -- Після створення першого користувача призначте адміністратора:
 -- update public.profiles set role = 'admin' where email = 'your@email.com';
 
--- Після схеми виконайте sql/supabase-harden-security.sql, sql/supabase-harden-v2.5.sql і sql/supabase-require-mfa.sql — права й функції закриваються там.
+-- Після схеми виконайте sql/supabase-harden-security.sql, sql/supabase-harden-v2.5.sql, sql/supabase-require-mfa.sql і sql/supabase-add-senior-role.sql — права й функції закриваються там.

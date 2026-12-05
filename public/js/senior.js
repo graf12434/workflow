@@ -1,0 +1,115 @@
+// Сторінка старшого: довідка за тижнями й місяцем і перелік робіт (розгорнуто / переміщено).
+// Дані — лише через функцію бази get_senior_works: дата, засіб, дія; без номерів і позицій,
+// без неоформлених записів ("Без БР"). Див. sql/supabase-add-senior-role.sql.
+import { db, $, initPage, escapeHtml, formatDate, localISO, todayISO, plural, setMessage, ACTIONS } from "./core.js";
+
+const WORK_ACTIONS = ["deploy", "relocate"];
+const MONTHS = ["Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень", "Вересень", "Жовтень", "Листопад", "Грудень"];
+
+let works = [];
+let period = "week";
+
+/* ---------- Періоди ---------- */
+
+function addDays(date, days) {
+  const copy = new Date(date);
+  copy.setDate(copy.getDate() + days);
+  return copy;
+}
+
+function periods() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const monday = addDays(today, -((today.getDay() + 6) % 7));
+  const lastMonday = addDays(monday, -7);
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  return {
+    week: { name: "Поточний тиждень", from: localISO(monday), to: localISO(today) },
+    lastweek: { name: "Минулий тиждень", from: localISO(lastMonday), to: localISO(addDays(monday, -1)) },
+    month: { name: `${MONTHS[today.getMonth()]} ${today.getFullYear()}`, from: localISO(monthStart), to: localISO(today) },
+    all: { name: "Усі", from: null, to: null }
+  };
+}
+
+const short = (iso) => formatDate(iso).slice(0, 5);
+const rangeLabel = ({ from, to }) => (from === to ? short(from) : `${short(from)}–${short(to)}`);
+const inPeriod = (work, { from, to }) => (!from || work.date >= from) && (!to || work.date <= to);
+
+function count(list, action) {
+  return list.filter((work) => work.action_type === action).length;
+}
+
+/* ---------- Довідка ---------- */
+
+function renderSummary(all) {
+  $("seniorSummary").innerHTML = ["week", "lastweek", "month"]
+    .map((key) => {
+      const range = all[key];
+      const list = works.filter((work) => inPeriod(work, range));
+      return `<button type="button" class="s-card${key === period ? " is-active" : ""}" data-period="${key}" aria-pressed="${key === period}">
+        <span class="s-card-head">
+          <span class="s-card-name">${range.name}</span>
+          <span class="s-card-range">${rangeLabel(range)}</span>
+        </span>
+        <span class="s-card-figures">
+          ${WORK_ACTIONS.map((action) => `<span class="s-figure">
+            <span class="s-figure-value">${count(list, action)}</span>
+            <span class="s-figure-label">${ACTIONS[action]}</span>
+          </span>`).join("")}
+        </span>
+      </button>`;
+    })
+    .join("");
+}
+
+/* ---------- Перелік ---------- */
+
+function renderSwitch(all) {
+  $("periodSwitch").innerHTML = Object.entries(all)
+    .map(([key, range]) => `<button type="button" class="s-switch-option${key === period ? " is-active" : ""}" data-period="${key}" aria-pressed="${key === period}">${key === "month" ? "Місяць" : range.name}</button>`)
+    .join("");
+}
+
+function renderList(all) {
+  const range = all[period];
+  const list = works.filter((work) => inPeriod(work, range));
+  const deployed = count(list, "deploy");
+  const relocated = count(list, "relocate");
+  $("worksMeta").textContent = list.length
+    ? `${range.name}${range.from ? ` (${rangeLabel(range)})` : ""}: ${list.length} ${plural(list.length, "робота", "роботи", "робіт")} — розгорнуто ${deployed}, переміщено ${relocated}`
+    : "";
+  $("worksBody").innerHTML = list.length
+    ? list
+        .map((work) => `<tr>
+          <td class="s-col-date">${formatDate(work.date)}</td>
+          <td>${escapeHtml(work.asset)}</td>
+          <td class="s-col-action"><span class="s-action ${work.action_type}">${ACTIONS[work.action_type]}</span></td>
+        </tr>`)
+        .join("")
+    : `<tr class="s-empty"><td colspan="3">За період «${escapeHtml(range.name)}» робіт немає.</td></tr>`;
+}
+
+function render() {
+  const all = periods();
+  renderSummary(all);
+  renderSwitch(all);
+  renderList(all);
+}
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-period]");
+  if (!button) return;
+  period = button.dataset.period;
+  render();
+});
+
+/* ---------- Завантаження ---------- */
+
+initPage(async () => {
+  const { data, error } = await db.rpc("get_senior_works");
+  if (error) throw error;
+  works = (data || []).filter((work) => WORK_ACTIONS.includes(work.action_type));
+  const now = new Date();
+  $("seniorAsOf").textContent = `Станом на ${formatDate(todayISO())}, ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  render();
+}).catch((error) => setMessage($("pageMessage"), error.message, true));

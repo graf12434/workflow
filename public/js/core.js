@@ -27,10 +27,11 @@ const PERMISSIONS = {
   admin: { create: true, edit: true, delete: true, admin: true },
   operator: { create: true, edit: true, delete: false, admin: false },
   viewer: { create: false, edit: false, delete: false, admin: false },
+  senior: { create: false, edit: false, delete: false, admin: false },
   guest: { create: false, edit: false, delete: false, admin: false }
 };
 
-const ROLE_LABELS = { admin: "Адміністратор", operator: "Оператор", viewer: "Перегляд", guest: "Гість" };
+const ROLE_LABELS = { admin: "Адміністратор", operator: "Оператор", viewer: "Перегляд", senior: "Старший", guest: "Гість" };
 
 export function role() {
   return String(state.profile?.role || "guest").trim().toLowerCase();
@@ -330,15 +331,29 @@ function renderDate() {
 
 function setConnected(isConnected) {
   const status = $("connectionStatus");
+  if (!status) return;
   status.textContent = isConnected ? "Онлайн" : "Офлайн";
   status.classList.toggle("online", isConnected);
 }
 
 // До входу сайт виглядає як сторінка клубу; справжні назва й іконка — лише після входу з кодом
-const APP_TITLES = { index: "Журнал подій", assets: "Засоби", reports: "Звіти" };
+const APP_TITLES = { index: "Журнал подій", assets: "Засоби", reports: "Звіти", senior: "Довідка про роботи" };
+
+const currentPage = () => (window.location.pathname.split("/").pop() || "index.html").replace(".html", "");
+
+// Старший бачить лише свою сторінку; його сторінку — лише старший
+const SENIOR_PAGE = "senior";
+
+function pageForRole() {
+  const isSenior = role() === "senior";
+  const onSeniorPage = currentPage() === SENIOR_PAGE;
+  if (isSenior && !onSeniorPage) return `./${SENIOR_PAGE}.html`;
+  if (!isSenior && onSeniorPage) return "./index.html";
+  return null;
+}
 
 function revealApp() {
-  const page = (window.location.pathname.split("/").pop() || "index.html").replace(".html", "");
+  const page = currentPage();
   document.title = `${APP_TITLES[page] || "Журнал"} — Workflow`;
   document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((link) => {
     link.href = link.type === "image/svg+xml" ? "./favicon.svg?v=20260929-1" : "./favicon.png?v=20260929-1";
@@ -348,13 +363,13 @@ function revealApp() {
 
 function showSignedOut(message = "") {
   // Сторінка входу (клубна) — лише на головній
-  if (!message && !$("authView").classList.contains("club-view")) {
+  if (!$("authView") || (!message && !$("authView").classList.contains("club-view"))) {
     window.location.replace("./index.html");
     return;
   }
   $("authView").hidden = false;
   $("appView").hidden = true;
-  $("mainNav").hidden = true;
+  if ($("mainNav")) $("mainNav").hidden = true;
   $("logoutButton").hidden = true;
   setMessage($("authMessage"), message, Boolean(message));
 }
@@ -500,6 +515,11 @@ async function prepareFactor() {
 async function requireSecondFactor() {
   const { data: level } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
   if (level?.currentLevel === "aal2") return true;
+  // Код вводять лише на головній (клубній) сторінці
+  if (!$("authView")?.classList.contains("club-view")) {
+    window.location.replace("./index.html");
+    return false;
+  }
 
   const view = mfaView();
   $("authView").hidden = true;
@@ -560,7 +580,7 @@ export async function initPage(onReady) {
   setupThemeSwitch();
   setConnected(Boolean(db));
 
-  $("loginForm").addEventListener("submit", async (event) => {
+  $("loginForm")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!db) return;
     const { error } = await db.auth.signInWithPassword({
@@ -594,11 +614,16 @@ export async function initPage(onReady) {
   if (!(await requireSecondFactor())) return;
 
   await loadProfile();
+  const redirect = pageForRole();
+  if (redirect) {
+    window.location.replace(redirect);
+    return;
+  }
   $("userRole").textContent = ROLE_LABELS[role()] || role();
   $("logoutButton").hidden = false;
-  $("authView").hidden = true;
+  if ($("authView")) $("authView").hidden = true;
   $("appView").hidden = false;
-  $("mainNav").hidden = false;
+  if ($("mainNav")) $("mainNav").hidden = false;
   revealApp();
   applyPermissions();
 

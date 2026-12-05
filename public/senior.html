@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Клуб любителів Machinarium</title>
+    <link rel="icon" type="image/svg+xml" href="./club-icon.svg?v=20261124-8" />
+    <link rel="icon" type="image/png" href="./club-icon.png?v=20261124-8" />
+    <link rel="apple-touch-icon" href="./club-icon.png?v=20261124-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./senior.css?v=20261205-1" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
+  </head>
+  <body class="is-guest">
+    <header class="s-top">
+      <div class="s-top-inner">
+        <span class="s-brand">Довідка про роботи</span>
+        <div class="s-user">
+          <span id="dateBadge" class="s-date"></span>
+          <span id="userRole" class="s-role"></span>
+          <button id="logoutButton" class="s-button" type="button" hidden>Вийти</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="appView" class="s-page" hidden>
+      <div class="s-head">
+        <h1>Розгортання та переміщення засобів</h1>
+        <p id="seniorAsOf" class="s-sub"></p>
+      </div>
+      <p id="pageMessage" class="s-message" role="status"></p>
+
+      <section id="seniorSummary" class="s-summary" aria-label="Довідка за періодами"></section>
+
+      <section class="s-panel" aria-labelledby="worksTitle">
+        <div class="s-panel-head">
+          <h2 id="worksTitle">Перелік робіт</h2>
+          <div id="periodSwitch" class="s-switch" role="group" aria-label="Період"></div>
+        </div>
+        <p id="worksMeta" class="s-meta"></p>
+        <div class="s-table-wrap">
+          <table class="s-table">
+            <thead>
+              <tr>
+                <th scope="col" class="s-col-date">Дата</th>
+                <th scope="col">Засіб</th>
+                <th scope="col" class="s-col-action">Дія</th>
+              </tr>
+            </thead>
+            <tbody id="worksBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="./supabase-config.js?v=20260831-6"></script>
+    <script type="module" src="./js/senior.js?v=20261205-1"></script>
+  </body>
+</html>
