@@ -1,4 +1,4 @@
-// Сторінка старшого: довідка за тижнями й місяцем і перелік робіт (розгорнуто / переміщено).
+// Сторінка старшого: довідка за тижнями й місяцями і перелік робіт (розгорнуто / переміщено).
 // Дані — лише через функцію бази get_senior_works: дата, засіб, дія; без номерів і позицій,
 // без неоформлених записів ("Без БР"). Див. sql/supabase-add-senior-role.sql.
 import { db, $, initPage, escapeHtml, formatDate, localISO, todayISO, plural, setMessage, ACTIONS } from "./core.js";
@@ -23,11 +23,14 @@ function periods() {
   const monday = addDays(today, -((today.getDay() + 6) % 7));
   const lastMonday = addDays(monday, -7);
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const lastMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+  const monthTitle = (date) => `${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
   return {
-    week: { name: "Поточний тиждень", from: localISO(monday), to: localISO(today) },
-    lastweek: { name: "Минулий тиждень", from: localISO(lastMonday), to: localISO(addDays(monday, -1)) },
-    month: { name: `${MONTHS[today.getMonth()]} ${today.getFullYear()}`, from: localISO(monthStart), to: localISO(today) },
-    all: { name: "Усі", from: null, to: null }
+    week: { name: "Поточний тиждень", short: "Тиждень", from: localISO(monday), to: localISO(today) },
+    lastweek: { name: "Минулий тиждень", short: "Мин. тиждень", from: localISO(lastMonday), to: localISO(addDays(monday, -1)) },
+    month: { name: "Поточний місяць", short: monthTitle(monthStart), from: localISO(monthStart), to: localISO(today) },
+    lastmonth: { name: "Минулий місяць", short: monthTitle(lastMonthStart), from: localISO(lastMonthStart), to: localISO(addDays(monthStart, -1)) },
+    all: { name: "Усі", short: "Усі", from: null, to: null }
   };
 }
 
@@ -42,7 +45,7 @@ function count(list, action) {
 /* ---------- Довідка ---------- */
 
 function renderSummary(all) {
-  $("seniorSummary").innerHTML = ["week", "lastweek", "month"]
+  $("seniorSummary").innerHTML = ["week", "lastweek", "month", "lastmonth"]
     .map((key) => {
       const range = all[key];
       const list = works.filter((work) => inPeriod(work, range));
@@ -66,7 +69,7 @@ function renderSummary(all) {
 
 function renderSwitch(all) {
   $("periodSwitch").innerHTML = Object.entries(all)
-    .map(([key, range]) => `<button type="button" class="s-switch-option${key === period ? " is-active" : ""}" data-period="${key}" aria-pressed="${key === period}">${key === "month" ? "Місяць" : range.name}</button>`)
+    .map(([key, range]) => `<button type="button" class="s-switch-option${key === period ? " is-active" : ""}" data-period="${key}" aria-pressed="${key === period}">${range.short}</button>`)
     .join("");
 }
 

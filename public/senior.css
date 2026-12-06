@@ -156,10 +156,10 @@ button {
   color: var(--red);
 }
 
-/* ---------- Довідка: три періоди ---------- */
+/* ---------- Довідка: чотири періоди ---------- */
 .s-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -186,10 +186,8 @@ button {
 }
 
 .s-card-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  gap: 2px;
 }
 
 .s-card-name {
@@ -362,7 +360,13 @@ button {
 }
 
 /* ---------- Вузькі екрани ---------- */
-@media (max-width: 860px) {
+@media (max-width: 960px) {
+  .s-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
   .s-summary {
     grid-template-columns: 1fr;
   }
@@ -414,8 +418,12 @@ button {
     min-height: 40px;
   }
 
-  .s-switch-option:nth-child(3) {
+  .s-switch-option:nth-child(2n + 3) {
     border-left: 0;
+  }
+
+  .s-switch-option:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .s-switch-option:nth-child(n + 3) {
