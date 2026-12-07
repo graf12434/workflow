@@ -2,7 +2,8 @@
 import {
   db, state, $, can, initPage, load, escapeHtml, formatDate, parseDate, localISO, plural, icon,
   setMessage, ACTIONS, HISTORY_ACTIONS, devicesFor, deployedNow, actionPill, loadDisplayNames,
-  openLayerEl, repairWatch, daysLabel, REPAIR_OVERDUE_DAYS, docLabel
+  openLayerEl, repairWatch, daysLabel, REPAIR_OVERDUE_DAYS, docLabel,
+  devicesWithoutDoc, deployRecord
 } from "./core.js";
 import { openEventForm } from "./event-form.js";
 
@@ -75,6 +76,7 @@ function renderSummary() {
     ? `у ${areaCount} ${plural(areaCount, "районі", "районах", "районах")}`
     : "жоден не розгорнутий";
   renderNoBr();
+  renderNoDoc();
 
   const last = state.records[0];
   $("journalSummary").textContent = last
@@ -224,6 +226,24 @@ function renderRepairs() {
 // Неофіційні записи ("Без БР") — на видноті, доки їх не оформлять
 const NOBR_SHOWN = OVERVIEW_SHOWN;
 
+// В строю без документа (№ і дата) — крім засобів з позначкою "Не потребує документа"
+function renderNoDoc() {
+  const items = devicesWithoutDoc().sort((a, b) => a.name.localeCompare(b.name, "uk"));
+  $("noDocCard").classList.toggle("is-alert", items.length > 0);
+  $("kpiNoDoc").textContent = items.length;
+  $("noDocShow").hidden = !items.length;
+  if (!items.length) {
+    $("noDocList").innerHTML = '<li class="nobr-done">У всіх засобів у строю є документ</li>';
+    return;
+  }
+  const shown = items.slice(0, NOBR_SHOWN).map((device) => `
+    <li><button type="button" class="nobr-item" data-nodoc="${device.id}" title="${deployRecord(device) ? "Відкрити запис розгортання" : "Немає запису розгортання — відкрити картку засобу"}">
+      <span class="nobr-item-text">${escapeHtml(device.name)} · № ${escapeHtml(device.serial_number)}</span>
+    </button></li>`);
+  if (items.length > NOBR_SHOWN) shown.push(`<li class="ov-more">і ще ${items.length - NOBR_SHOWN} — <a href="./assets.html?doc=missing">усі</a></li>`);
+  $("noDocList").innerHTML = shown.join("");
+}
+
 function renderNoBr() {
   const items = state.records
     .filter((record) => record.no_br)
@@ -371,6 +391,16 @@ $("noBrList").addEventListener("click", (event) => {
   if (!record) return;
   if (can("edit")) openEventForm({ record, saved });
   else showNoBrInTable();
+});
+
+// Є запис розгортання і право редагувати — відкриваємо його; інакше — картку засобу
+$("noDocList").addEventListener("click", (event) => {
+  const id = event.target.closest("[data-nodoc]")?.dataset.nodoc;
+  const device = id && state.equipment.find((item) => item.id === id);
+  if (!device) return;
+  const record = deployRecord(device);
+  if (record && can("edit")) openEventForm({ record, saved });
+  else window.location.href = `./assets.html?device=${encodeURIComponent(device.id)}`;
 });
 
 function showNoBrInTable() {

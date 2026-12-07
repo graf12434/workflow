@@ -4,13 +4,15 @@ import {
   db, state, $, can, initPage, load, applyPermissions, escapeHtml, formatDate, plural, icon,
   setMessage, VARIANTS, CATEGORIES, RANGES, MODES, CURTAIN_LOCK, STATUSES, STATUS_LABELS, OWNERSHIP,
   hasCategories, subtypeLabel, deviceRecords, actionPill, statusPill, openLayerEl, closeLayer,
-  duplicateDevice, isUniqueViolation, repairWatch, daysLabel, docLabel
+  duplicateDevice, isUniqueViolation, repairWatch, daysLabel, docLabel,
+  lacksDoc, deployRecord
 } from "./core.js";
 import { openEventForm } from "./event-form.js";
 
 const params = new URLSearchParams(window.location.search);
 const view = {
   type: VARIANTS.includes(params.get("type")) ? params.get("type") : "",
+  docMissing: params.get("doc") === "missing",
   deviceId: null
 };
 
@@ -69,6 +71,7 @@ function filteredDevices() {
     const text = [item.name, item.serial_number, item.note].join(" ").toLowerCase();
     return (
       (!view.type || item.variant === view.type) &&
+      (!view.docMissing || lacksDoc(item)) &&
       (!query || text.includes(query)) &&
       (!filters.mode.value || (item.jam_mode || "noise") === filters.mode.value) &&
       (!filters.category.value || item.category === filters.category.value) &&
@@ -86,6 +89,7 @@ function lastEventCell(device) {
 }
 
 function renderTable() {
+  $("docFilter").hidden = !view.docMissing;
   const rows = filteredDevices();
   const scope = state.equipment.filter((item) => !view.type || item.variant === view.type).length;
   $("assetsCount").textContent = rows.length === scope ? `${scope}` : `${rows.length} з ${scope}`;
@@ -134,6 +138,18 @@ function showPane(name) {
   $("deviceFormFoot").hidden = name !== "form";
 }
 
+// Рядок "Документ" у картці: не потрібен / № і дата розгортання / немає (для засобу в строю)
+function deviceDocFact(device) {
+  if (device.doc_not_required) return '<span class="doc-fact is-exempt">Не потребує документа</span>';
+  const label = docLabel(deployRecord(device));
+  if (lacksDoc(device)) {
+    const text = !deployRecord(device) ? "Немає — у журналі немає запису розгортання"
+      : label ? `Неповний: ${escapeHtml(label)}` : "Не вказано в записі розгортання";
+    return `<span class="doc-fact is-missing">${text}</span>`;
+  }
+  return label ? `<span class="doc-fact">${escapeHtml(label)}</span>` : '<span class="doc-fact is-muted">—</span>';
+}
+
 function openCard(id) {
   const device = state.equipment.find((item) => item.id === id);
   if (!device) return;
@@ -149,6 +165,7 @@ function openCard(id) {
       <div><dt>Стан</dt><dd>${statusPill(device.status)}${repair ? ` <span class="repair-days${repair.overdue ? " is-overdue" : ""}">${daysLabel(repair.days)}${repair.since ? `, з ${formatDate(repair.since)}` : ""}</span>` : ""}</dd></div>
       <div><dt>Тип</dt><dd>${escapeHtml(device.variant)}${subtype ? ` · ${escapeHtml(subtype)}` : ""}</dd></div>
       <div><dt>Належність</dt><dd>${escapeHtml(OWNERSHIP[device.ownership] || device.ownership)}</dd></div>
+      <div class="facts-wide"><dt>Документ</dt><dd>${deviceDocFact(device)}</dd></div>
       ${device.note ? `<div class="facts-wide"><dt>Примітка</dt><dd>${escapeHtml(device.note)}</dd></div>` : ""}
     </dl>
     <div class="card-actions">
@@ -225,7 +242,8 @@ const form = {
   serial: $("deviceSerial"),
   ownership: $("deviceOwnership"),
   status: $("deviceStatus"),
-  note: $("deviceNote")
+  note: $("deviceNote"),
+  docExempt: $("deviceDocExempt")
 };
 
 form.variant.innerHTML = VARIANTS.map((variant) => `<option value="${variant}">${variant}</option>`).join("");
@@ -312,6 +330,7 @@ function openForm(device = null) {
   form.ownership.value = device?.ownership || "company";
   form.status.value = device?.status || "in_formation";
   form.note.value = device?.note || "";
+  form.docExempt.checked = Boolean(device?.doc_not_required);
   showPane("form");
   openLayerEl($("deviceLayer"));
   (device ? form.serial : form.variant).focus();
@@ -363,7 +382,8 @@ $("deviceForm").addEventListener("submit", async (event) => {
     serial_number: form.serial.value.trim(),
     ownership: form.ownership.value,
     status: form.status.value,
-    note: form.note.value.trim() || null
+    note: form.note.value.trim() || null,
+    doc_not_required: form.docExempt.checked
   };
   if (!payload.name || !payload.serial_number) {
     setMessage(message, payload.name ? "Вкажіть серійний № (або «Б/Н»)." : "Оберіть назву засобу.", true);
@@ -459,6 +479,13 @@ $("assetsBody").addEventListener("keydown", (event) => {
 $("newDeviceButton").addEventListener("click", () => openForm());
 $("deviceCancel").addEventListener("click", () => (form.id.value ? openCard(form.id.value) : closeLayer()));
 $("pdfButton").addEventListener("click", printList);
+$("docFilter").addEventListener("click", () => {
+  view.docMissing = false;
+  const url = new URL(window.location.href);
+  url.searchParams.delete("doc");
+  window.history.replaceState(null, "", url);
+  renderTable();
+});
 
 initPage(async () => {
   await load("equipment", "records", "assets", "areas");

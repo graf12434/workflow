@@ -223,6 +223,24 @@ export function deviceRecords(device, records = state.records) {
     .sort((a, b) => `${b.date} ${b.created_at}`.localeCompare(`${a.date} ${a.created_at}`));
 }
 
+/* ---------- Документ засобу в строю ---------- */
+
+// Запис, через який засіб став "в строю": останнє "Розгорнуто" / "Переміщено"
+export function deployRecord(device) {
+  return deviceRecords(device).find((record) => record.action_type === "deploy" || record.action_type === "relocate") || null;
+}
+
+const hasDoc = (record) => Boolean(record?.doc_number && record?.doc_date);
+
+// В строю, документ потрібен, але в записі розгортання немає № або дати
+export function lacksDoc(device) {
+  return device.status === "in_formation" && !device.doc_not_required && !hasDoc(deployRecord(device));
+}
+
+export function devicesWithoutDoc() {
+  return state.equipment.filter(lacksDoc);
+}
+
 /* ---------- Засоби в ремонті ---------- */
 
 // Після стількох днів у ремонті засіб виділяється як "давно в ремонті"

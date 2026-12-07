@@ -1444,7 +1444,7 @@ tbody tr:hover td {
   display: grid;
   gap: 4px;
   align-content: center;
-  padding: 12px 16px;
+  padding: 10px 12px;
   color: inherit;
   text-decoration: none;
 }
@@ -3123,33 +3123,43 @@ tbody tr.is-nobr:hover td {
   color: var(--red);
 }
 
-/* ---------- Зведення одним рядком: цифри · у ремонті · без БР ---------- */
+/* ---------- Зведення одним рядком: цифри · у ремонті · без БР · без документа ---------- */
+/* Flex з частками: прихована картка просто випадає, спокійні картки ("усе гаразд") вузькі */
 .overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
+  display: flex;
+  gap: 10px;
   align-items: stretch;
 }
 
-.overview:has(#repairWatch[hidden]) {
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+.overview > * {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
-/* Усе оформлено — картка "Без БР" вузька, місце віддаємо ремонту */
-.overview:has(.kpi-nobr:not(.is-alert)) {
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.3fr) minmax(0, 0.55fr);
+.overview .kpi-strip {
+  flex-grow: 1.35;
 }
 
-.overview:has(#repairWatch[hidden]):has(.kpi-nobr:not(.is-alert)) {
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.55fr);
+.overview .repair-watch {
+  flex-grow: 1.25;
+}
+
+.overview .kpi-nobr,
+.overview .kpi-nodoc {
+  flex-grow: 0.85;
+}
+
+.overview .kpi-nobr:not(.is-alert),
+.overview .kpi-nodoc:not(.is-alert) {
+  flex-grow: 0.55;
 }
 
 .ov-card {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   align-content: start;
   min-width: 0;
-  padding: 10px 12px 12px;
+  padding: 8px 10px 10px;
 }
 
 .ov-head {
@@ -3192,24 +3202,24 @@ tbody tr.is-nobr:hover td {
 }
 
 @media (max-width: 1100px) {
-  .overview,
-  .overview:has(#repairWatch[hidden]) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .overview {
+    flex-wrap: wrap;
   }
 
   .overview .kpi-strip {
-    grid-column: 1 / -1;
+    flex-basis: 100%;
   }
 }
 
 @media (max-width: 640px) {
-  .overview,
-  .overview:has(#repairWatch[hidden]) {
-    grid-template-columns: 1fr;
+  .overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .repair-return,
-  .nobr-show {
+  .nobr-show,
+  .nodoc-show {
     min-height: 36px;
   }
 }
@@ -3281,4 +3291,87 @@ tbody tr.is-nobr:hover td {
   color: var(--muted);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- v3.7: засоби в строю без документа ---------- */
+.kpi-nodoc.is-alert {
+  border-color: var(--amber);
+  background-color: color-mix(in srgb, var(--amber) 13%, var(--panel));
+  box-shadow: inset 0 0 0 1px var(--amber);
+}
+
+.kpi-nodoc.is-alert .kpi-label,
+.kpi-nodoc.is-alert .kpi-value {
+  color: var(--amber);
+}
+
+.kpi-nodoc.is-alert .kpi-label {
+  font-weight: 800;
+}
+
+.kpi-nodoc .nobr-item:hover {
+  background: color-mix(in srgb, var(--amber) 16%, transparent);
+}
+
+.nodoc-show {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1.5px solid var(--amber);
+  border-radius: var(--r-sm);
+  color: var(--amber);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nodoc-show:hover {
+  background: var(--amber);
+  color: var(--panel);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--amber);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--amber) 13%, transparent);
+  color: var(--amber);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  background: color-mix(in srgb, var(--amber) 22%, transparent);
+}
+
+.doc-fact.is-missing {
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.doc-fact.is-exempt,
+.doc-fact.is-muted {
+  color: var(--muted);
+}
+
+.doc-exempt-check input {
+  accent-color: var(--accent);
+}
+
+.nobr-check.doc-exempt-check:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.nobr-check.doc-exempt-check:has(input:checked) b {
+  color: inherit;
 }

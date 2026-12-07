@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Amatic+SC:wght@700&family=Neucha&family=Kurale&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=20261207-1" />
+    <link rel="stylesheet" href="./styles.css?v=20261207-2" />
     <script src="./theme-init.js?v=20261130-1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
   </head>
@@ -52,7 +52,7 @@
         </div>
         <p id="pageMessage" class="message page-message" role="status"></p>
 
-        <!-- Зведення одним рядком: цифри · у ремонті · без БР -->
+        <!-- Зведення одним рядком: цифри · у ремонті · без БР · без документа -->
         <div class="overview">
           <section class="kpi-strip" aria-label="Зведення">
             <a class="kpi" href="./assets.html">
@@ -86,6 +86,14 @@
               <button id="noBrShow" class="nobr-show" type="button" hidden>Усі в таблиці</button>
             </div>
             <ul id="noBrList" class="nobr-list"></ul>
+          </section>
+
+          <section id="noDocCard" class="panel ov-card kpi-nodoc" aria-labelledby="noDocTitle">
+            <div class="ov-head">
+              <h2 id="noDocTitle" class="kpi-label">Без документа <span id="kpiNoDoc" class="ov-count">0</span></h2>
+              <a id="noDocShow" class="nodoc-show" href="./assets.html?doc=missing" hidden>Усі</a>
+            </div>
+            <ul id="noDocList" class="nobr-list"></ul>
           </section>
         </div>
 
@@ -174,6 +182,6 @@
     <script src="./supabase-config.js?v=20260831-6"></script>
     <script src="./date-picker.js?v=20261130-1"></script>
     <script src="./pill-nav.js?v=20260929-2"></script>
-    <script type="module" src="./js/journal.js?v=20261207-1"></script>
+    <script type="module" src="./js/journal.js?v=20261207-2"></script>
   </body>
 </html>

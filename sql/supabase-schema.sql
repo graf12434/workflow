@@ -253,6 +253,7 @@ create table if not exists public.workflow_reb_far (
   variant text not null default 'РЕБ' check (variant in ('РЕБ', 'РЕР', 'АДР', 'Спец обладнання', 'Запчастини', 'Інше')),
   category text check (category in ('directional', 'dome', 'rer', 'video')),
   jam_mode text not null default 'noise' check (jam_mode in ('noise', 'curtain')),
+  doc_not_required boolean not null default false,
   note text,
   created_by uuid not null references auth.users(id),
   created_at timestamptz not null default now(),

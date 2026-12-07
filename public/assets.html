@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Amatic+SC:wght@700&family=Neucha&family=Kurale&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=20261207-1" />
+    <link rel="stylesheet" href="./styles.css?v=20261207-2" />
     <script src="./theme-init.js?v=20261130-1"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
   </head>
@@ -82,6 +82,7 @@
             <select id="rangeFilter" aria-label="Дальність" hidden></select>
             <select id="statusFilter" aria-label="Стан"></select>
             <select id="ownershipFilter" aria-label="Належність"></select>
+            <button id="docFilter" class="filter-chip" type="button" title="Прибрати фільтр" hidden>В строю без документа <span aria-hidden="true">×</span></button>
           </div>
           <div class="table-wrap table-assets">
             <table>
@@ -134,6 +135,10 @@
           <label>Серійний №<input id="deviceSerial" autocomplete="off" placeholder="або «Б/Н»" /></label>
           <label>Належність<select id="deviceOwnership"></select></label>
           <label class="wide">Стан<select id="deviceStatus"></select></label>
+          <label class="wide nobr-check doc-exempt-check">
+            <input id="deviceDocExempt" type="checkbox" />
+            <span><b>Не потребує документа</b><small>Засіб не розгортається (індивідуальний портативний тощо) — не потрапить у картку «Без документа» в журналі.</small></span>
+          </label>
           <label class="wide">Примітка<textarea id="deviceNote" rows="3" placeholder="Позивний, місце зберігання, рапорт тощо"></textarea></label>
         </form>
 
@@ -149,6 +154,6 @@
     <script src="./date-picker.js?v=20261130-1"></script>
     <script src="./print-kit.js?v=20261130-1"></script>
     <script src="./pill-nav.js?v=20260929-2"></script>
-    <script type="module" src="./js/assets.js?v=20261207-1"></script>
+    <script type="module" src="./js/assets.js?v=20261207-2"></script>
   </body>
 </html>
