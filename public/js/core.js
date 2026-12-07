@@ -282,9 +282,15 @@ export function actionPill(action) {
   return `<span class="action-pill ${escapeHtml(action)}">${escapeHtml(ACTIONS[action] || action)}</span>`;
 }
 
+// Номер документа без власного "№" / "#" / "No." на початку — знак "№" додає сайт
+export function cleanDocNumber(value) {
+  return String(value ?? "").replace(/^(?:\s*(?:№|#|N[oо]\.?)\s*[:.]?)+\s*/i, "").trim();
+}
+
 // Документ запису: "№ 123 від 05.12.2026"; null — якщо не вказано
 export function docLabel(record) {
-  const number = record?.doc_number ? `№ ${record.doc_number}` : "";
+  const clean = cleanDocNumber(record?.doc_number);
+  const number = clean ? `№ ${clean}` : "";
   const date = record?.doc_date ? `від ${formatDate(record.doc_date)}` : "";
   return [number, date].filter(Boolean).join(" ") || null;
 }

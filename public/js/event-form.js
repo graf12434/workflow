@@ -3,7 +3,7 @@
 import {
   db, state, $, can, applyPermissions, escapeHtml, setMessage, todayISO, icon, load,
   VARIANTS, ACTIONS, ACTION_TO_STATUS, subtypeLabel, devicesFor, deviceRecords,
-  statusPill, openLayerEl, closeLayer, duplicateRecord, isUniqueViolation, formatDate
+  statusPill, openLayerEl, closeLayer, duplicateRecord, isUniqueViolation, formatDate, cleanDocNumber
 } from "./core.js";
 
 const actionOptions = Object.entries(ACTIONS)
@@ -33,7 +33,7 @@ document.body.insertAdjacentHTML(
             <button id="eventAddArea" class="icon-button" type="button" data-can="admin" aria-label="Додати район" title="Додати район">${icon("plus")}</button>
           </span>
         </label>
-        <label>№ документа<input id="eventDocNumber" maxlength="64" autocomplete="off" placeholder="Необов'язково" /></label>
+        <label>№ документа<input id="eventDocNumber" maxlength="64" autocomplete="off" placeholder="Напр. 2814 — без «№»" /></label>
         <label>Документ від<input id="eventDocDate" type="date" /></label>
         <label class="wide">Примітка<textarea id="eventNote" rows="3" placeholder="Умови, відповідальний, що змінилось"></textarea></label>
         <label class="wide nobr-check">
@@ -151,6 +151,11 @@ function prefillFromHistory(device) {
 
 fields.action.addEventListener("change", renderDeviceHint);
 
+// "№" сайт додає сам — прибираємо введений вручну, щойно поле втратило фокус
+fields.docNumber.addEventListener("blur", () => {
+  fields.docNumber.value = cleanDocNumber(fields.docNumber.value);
+});
+
 fields.asset.addEventListener("change", () => {
   renderSerialHints();
   prefillFromHistory(renderDeviceHint());
@@ -199,7 +204,7 @@ form.addEventListener("submit", async (event) => {
     action_type: fields.action.value,
     note: fields.note.value.trim() || null,
     no_br: fields.noBr.checked,
-    doc_number: fields.docNumber.value.trim() || null,
+    doc_number: cleanDocNumber(fields.docNumber.value) || null,
     doc_date: fields.docDate.value || null
   };
 
@@ -274,7 +279,7 @@ export function openEventForm({ record = null, device = null, action = "", saved
   fields.name.value = record?.name || "";
   fields.note.value = record?.note || "";
   fields.noBr.checked = Boolean(record?.no_br);
-  fields.docNumber.value = record?.doc_number || "";
+  fields.docNumber.value = cleanDocNumber(record?.doc_number);
   fields.docDate.value = record?.doc_date || "";
 
   renderSerialHints();
