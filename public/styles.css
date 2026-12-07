@@ -1595,6 +1595,18 @@ table {
   white-space: nowrap;
 }
 
+/* Засоби: перелік номерів переноситься між номерами, а не налазить на сусідню колонку */
+.table-assets .cell-id,
+.facts .cell-id {
+  min-width: 140px;
+  max-width: 260px;
+  white-space: normal;
+}
+
+.serial-part {
+  white-space: nowrap;
+}
+
 .cell-asset {
   min-width: 220px;
 }

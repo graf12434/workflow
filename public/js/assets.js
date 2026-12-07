@@ -37,6 +37,14 @@ if (STATUS_LABELS[params.get("status")]) filters.status.value = params.get("stat
 
 /* ---------- Таблиця ---------- */
 
+// Кілька номерів через кому: переносимо лише між номерами, сам номер (D1-26-10-058) не рветься
+const serialHtml = (value) =>
+  String(value ?? "")
+    .split(/\s*,\s*/)
+    .filter(Boolean)
+    .map((part) => `<span class="serial-part">${escapeHtml(part)}</span>`)
+    .join(", ");
+
 function renderTabs() {
   const tabs = [["", "Усі", state.equipment.length]].concat(
     VARIANTS.map((variant) => [variant, variant, state.equipment.filter((item) => item.variant === variant).length])
@@ -105,7 +113,7 @@ function renderTable() {
       const subtype = subtypeLabel(item);
       return `<tr class="row-link" data-id="${item.id}" tabindex="0">
         <td class="cell-strong">${escapeHtml(item.name)}</td>
-        <td class="cell-id">${escapeHtml(item.serial_number)}</td>
+        <td class="cell-id">${serialHtml(item.serial_number)}</td>
         <td><span class="cell-type">${escapeHtml(item.variant)}</span>${subtype ? `<span class="cell-sub">${escapeHtml(subtype)}</span>` : ""}</td>
         <td>${statusPill(item.status)}</td>
         <td>${escapeHtml(OWNERSHIP[item.ownership] || item.ownership)}</td>
@@ -161,7 +169,7 @@ function openCard(id) {
   $("deviceTitle").textContent = device.name;
   $("deviceCard").innerHTML = `
     <dl class="facts">
-      <div><dt>Серійний №</dt><dd class="cell-id">${escapeHtml(device.serial_number)}</dd></div>
+      <div><dt>Серійний №</dt><dd class="cell-id">${serialHtml(device.serial_number)}</dd></div>
       <div><dt>Стан</dt><dd>${statusPill(device.status)}${repair ? ` <span class="repair-days${repair.overdue ? " is-overdue" : ""}">${daysLabel(repair.days)}${repair.since ? `, з ${formatDate(repair.since)}` : ""}</span>` : ""}</dd></div>
       <div><dt>Тип</dt><dd>${escapeHtml(device.variant)}${subtype ? ` · ${escapeHtml(subtype)}` : ""}</dd></div>
       <div><dt>Належність</dt><dd>${escapeHtml(OWNERSHIP[device.ownership] || device.ownership)}</dd></div>
