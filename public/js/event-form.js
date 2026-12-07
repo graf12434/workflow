@@ -33,6 +33,8 @@ document.body.insertAdjacentHTML(
             <button id="eventAddArea" class="icon-button" type="button" data-can="admin" aria-label="Додати район" title="Додати район">${icon("plus")}</button>
           </span>
         </label>
+        <label>№ документа<input id="eventDocNumber" maxlength="64" autocomplete="off" placeholder="Необов'язково" /></label>
+        <label>Документ від<input id="eventDocDate" type="date" /></label>
         <label class="wide">Примітка<textarea id="eventNote" rows="3" placeholder="Умови, відповідальний, що змінилось"></textarea></label>
         <label class="wide nobr-check">
           <input id="eventNoBr" type="checkbox" />
@@ -58,9 +60,12 @@ const fields = {
   name: $("eventName"),
   area: $("eventArea"),
   note: $("eventNote"),
-  noBr: $("eventNoBr")
+  noBr: $("eventNoBr"),
+  docNumber: $("eventDocNumber"),
+  docDate: $("eventDocDate")
 };
 window.DatePicker?.enhance(fields.date);
+window.DatePicker?.enhance(fields.docDate);
 applyPermissions(layer);
 
 let onSaved = () => {};
@@ -193,7 +198,9 @@ form.addEventListener("submit", async (event) => {
     area: fields.area.value,
     action_type: fields.action.value,
     note: fields.note.value.trim() || null,
-    no_br: fields.noBr.checked
+    no_br: fields.noBr.checked,
+    doc_number: fields.docNumber.value.trim() || null,
+    doc_date: fields.docDate.value || null
   };
 
   const missing = [
@@ -267,6 +274,8 @@ export function openEventForm({ record = null, device = null, action = "", saved
   fields.name.value = record?.name || "";
   fields.note.value = record?.note || "";
   fields.noBr.checked = Boolean(record?.no_br);
+  fields.docNumber.value = record?.doc_number || "";
+  fields.docDate.value = record?.doc_date || "";
 
   renderSerialHints();
   const matched = renderDeviceHint();

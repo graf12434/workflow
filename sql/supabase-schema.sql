@@ -17,6 +17,8 @@ create table if not exists public.workflow_records (
   area text not null,
   action_type text not null check (action_type in ('deploy', 'recover', 'relocate', 'repair', 'returned', 'maintenance', 'destroyed')),
   no_br boolean not null default false,
+  doc_number text check (doc_number is null or char_length(doc_number) between 1 and 64),
+  doc_date date,
   note text,
   created_by uuid not null references auth.users(id),
   created_at timestamptz not null default now(),

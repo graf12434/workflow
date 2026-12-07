@@ -162,6 +162,7 @@ export function setMessage(target, text, isError = false) {
 const ICON_PATHS = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
@@ -261,6 +262,13 @@ export function deployedNow(records = state.records) {
 
 export function actionPill(action) {
   return `<span class="action-pill ${escapeHtml(action)}">${escapeHtml(ACTIONS[action] || action)}</span>`;
+}
+
+// Документ запису: "№ 123 від 05.12.2026"; null — якщо не вказано
+export function docLabel(record) {
+  const number = record?.doc_number ? `№ ${record.doc_number}` : "";
+  const date = record?.doc_date ? `від ${formatDate(record.doc_date)}` : "";
+  return [number, date].filter(Boolean).join(" ") || null;
 }
 
 export function statusPill(status) {

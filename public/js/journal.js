@@ -2,7 +2,7 @@
 import {
   db, state, $, can, initPage, load, escapeHtml, formatDate, parseDate, localISO, plural, icon,
   setMessage, ACTIONS, HISTORY_ACTIONS, devicesFor, deployedNow, actionPill, loadDisplayNames,
-  openLayerEl, repairWatch, daysLabel, REPAIR_OVERDUE_DAYS
+  openLayerEl, repairWatch, daysLabel, REPAIR_OVERDUE_DAYS, docLabel
 } from "./core.js";
 import { openEventForm } from "./event-form.js";
 
@@ -30,7 +30,7 @@ function filteredRecords() {
 
   return state.records.filter((record) => {
     const date = parseDate(record.date);
-    const text = [record.asset, record.name, record.serial_number, record.area, record.note].join(" ").toLowerCase();
+    const text = [record.asset, record.name, record.serial_number, record.area, record.note, record.doc_number].join(" ").toLowerCase();
     return (
       (!query || text.includes(query)) &&
       (!action || (action === "nobr" ? record.no_br : record.action_type === action)) &&
@@ -175,6 +175,7 @@ function renderRecords() {
         <td class="col-actions">
           <div class="row-actions">
             ${can("edit") ? `<button class="icon-button" type="button" title="Редагувати" aria-label="Редагувати" data-edit="${record.id}">${icon("edit")}</button>` : ""}
+            <button class="icon-button doc-button${docLabel(record) ? " has-doc" : ""}" type="button" title="Документ" aria-label="Документ" aria-expanded="false" data-doc="${record.id}">${icon("doc")}</button>
             <button class="icon-button" type="button" title="Історія змін" aria-label="Історія змін" data-history="${record.id}">${icon("info")}</button>
             ${can("delete") ? `<button class="icon-button danger" type="button" title="Видалити" aria-label="Видалити" data-delete="${record.id}">${icon("close")}</button>` : ""}
           </div>
@@ -300,10 +301,58 @@ async function openHistory(id) {
     .join("");
 }
 
+/* ---------- Документ запису: спливаюча плашка ---------- */
+
+const docPop = document.createElement("div");
+docPop.className = "doc-pop";
+docPop.setAttribute("role", "status");
+docPop.hidden = true;
+document.body.append(docPop);
+let docOwner = null;
+
+function closeDocPop() {
+  if (docPop.hidden) return;
+  docPop.hidden = true;
+  docOwner?.setAttribute("aria-expanded", "false");
+  docOwner = null;
+}
+
+function toggleDocPop(button, record) {
+  const same = docOwner === button;
+  closeDocPop();
+  if (same || !record) return;
+  const label = docLabel(record);
+  docPop.innerHTML = label
+    ? `<span class="doc-pop-label">Документ</span><b>${escapeHtml(label)}</b>`
+    : '<span class="doc-pop-label">Документ</span><span class="doc-pop-empty">не вказано</span>';
+  docPop.hidden = false;
+  const box = button.getBoundingClientRect();
+  const width = docPop.offsetWidth;
+  docPop.style.left = `${Math.max(8, Math.min(box.right - width, window.innerWidth - width - 8))}px`;
+  const below = box.bottom + 6;
+  docPop.style.top = `${below + docPop.offsetHeight > window.innerHeight - 8 ? box.top - docPop.offsetHeight - 6 : below}px`;
+  docOwner = button;
+  button.setAttribute("aria-expanded", "true");
+}
+
+document.addEventListener("click", (event) => {
+  if (!docPop.hidden && !event.target.closest(".doc-pop, [data-doc]")) closeDocPop();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !docPop.hidden) {
+    const owner = docOwner;
+    closeDocPop();
+    owner?.focus();
+  }
+});
+window.addEventListener("resize", closeDocPop);
+window.addEventListener("scroll", closeDocPop, true);
+
 $("recordsBody").addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
-  const { edit, history, delete: remove } = button.dataset;
+  const { edit, history, delete: remove, doc } = button.dataset;
+  if (doc) toggleDocPop(button, state.records.find((item) => item.id === doc));
   if (edit) openEventForm({ record: state.records.find((item) => item.id === edit), saved });
   if (history) openHistory(history);
   if (remove) deleteRecord(remove);
