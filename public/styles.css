@@ -3387,3 +3387,34 @@ tbody tr.is-nobr:hover td {
 .nobr-check.doc-exempt-check:has(input:checked) b {
   color: inherit;
 }
+
+/* ---------- v3.8: гортання карток засобів ---------- */
+.drawer-tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+  border-right: 1px solid var(--line);
+}
+
+.card-nav-pos {
+  min-width: 4.5em;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.card-nav .icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  pointer-events: none;
+}

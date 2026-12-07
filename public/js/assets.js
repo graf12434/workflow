@@ -141,6 +141,7 @@ function render() {
 /* ---------- Картка засобу ---------- */
 
 function showPane(name) {
+  if (name !== "card") $("deviceNav").hidden = true;
   $("deviceCard").hidden = name !== "card";
   $("deviceForm").hidden = name !== "form";
   $("deviceFormFoot").hidden = name !== "form";
@@ -198,13 +199,58 @@ function openCard(id) {
     </section>`;
   applyPermissions($("deviceCard"));
   showPane("card");
+  renderCardNav();
   openLayerEl($("deviceLayer"));
   window.history.replaceState(null, "", `?device=${encodeURIComponent(id)}`);
 }
 
+/* ---------- Гортання карток: попередній / наступний засіб зі списку ---------- */
+
+function cardNeighbours() {
+  const list = filteredDevices();
+  return { list, index: list.findIndex((item) => item.id === view.deviceId) };
+}
+
+function renderCardNav() {
+  const { list, index } = cardNeighbours();
+  const nav = $("deviceNav");
+  nav.hidden = index < 0 || list.length < 2;
+  if (nav.hidden) return;
+  $("devicePos").textContent = `${index + 1} з ${list.length}`;
+  $("devicePrev").disabled = index === 0;
+  $("deviceNext").disabled = index === list.length - 1;
+}
+
+function stepCard(delta) {
+  const { list, index } = cardNeighbours();
+  const target = index < 0 ? null : list[index + delta];
+  if (!target) return;
+  openCard(target.id);
+  // На краю списку кнопка вимикається — фокус переходить на іншу
+  const button = delta < 0 ? $("devicePrev") : $("deviceNext");
+  if (document.activeElement === button && button.disabled) (delta < 0 ? $("deviceNext") : $("devicePrev")).focus();
+  document.querySelector(`#assetsBody tr[data-id="${CSS.escape(target.id)}"]`)?.scrollIntoView({ block: "nearest" });
+}
+
+$("devicePrev").addEventListener("click", () => stepCard(-1));
+$("deviceNext").addEventListener("click", () => stepCard(1));
+
+document.addEventListener("keydown", (event) => {
+  if ($("deviceLayer").hidden || $("deviceCard").hidden || $("deviceNav").hidden) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (event.key === "ArrowLeft") stepCard(-1);
+  else if (event.key === "ArrowRight") stepCard(1);
+  else return;
+  event.preventDefault();
+});
+
 $("deviceLayer").addEventListener("layer-close", () => {
   view.deviceId = null;
-  window.history.replaceState(null, "", view.type ? `?type=${encodeURIComponent(view.type)}` : window.location.pathname);
+  const query = new URLSearchParams();
+  if (view.type) query.set("type", view.type);
+  if (view.docMissing) query.set("doc", "missing");
+  window.history.replaceState(null, "", query.size ? `?${query}` : window.location.pathname);
 });
 
 $("deviceCard").addEventListener("click", async (event) => {
