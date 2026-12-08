@@ -223,6 +223,36 @@ export function deviceRecords(device, records = state.records) {
     .sort((a, b) => `${b.date} ${b.created_at}`.localeCompare(`${a.date} ${a.created_at}`));
 }
 
+/* ---------- Стан засобу за журналом ---------- */
+
+// Стан визначає останній за датою запис, що змінює стан ("Обслуговано" — не змінює).
+// Тому подія, внесена заднім числом, не перебиває новішу. null — таких записів немає.
+export function statusFromRecords(device, records = state.records) {
+  const last = deviceRecords(device, records).find((record) => ACTION_TO_STATUS[record.action_type]);
+  return last ? ACTION_TO_STATUS[last.action_type] : null;
+}
+
+// Після зміни журналу (state.records уже оновлено): вирівняти стан засобів за назвою й номером.
+// Кілька засобів з однаковими назвою й номером ("Б/Н") не чіпаємо — не ясно, якого стосується.
+// Повертає true, якщо стан хоч одного засобу змінено.
+export async function syncDeviceStatus(...pairs) {
+  let changed = false;
+  const seen = new Set();
+  for (const { asset, serial_number } of pairs.filter(Boolean)) {
+    const key = `${asset}|${norm(serial_number)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const matches = devicesFor(asset, serial_number);
+    if (matches.length !== 1) continue;
+    const status = statusFromRecords(matches[0]);
+    if (!status || status === matches[0].status) continue;
+    const { error } = await db.from("workflow_reb_far").update({ status }).eq("id", matches[0].id);
+    if (error) throw error;
+    changed = true;
+  }
+  return changed;
+}
+
 /* ---------- Документ засобу в строю ---------- */
 
 // Запис, через який засіб став "в строю": останнє "Розгорнуто" / "Переміщено"

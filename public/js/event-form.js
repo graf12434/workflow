@@ -2,7 +2,7 @@
 // Використовується на сторінці журналу й у картці засобу.
 import {
   db, state, $, can, applyPermissions, escapeHtml, setMessage, todayISO, icon, load,
-  VARIANTS, ACTIONS, ACTION_TO_STATUS, subtypeLabel, devicesFor, deviceRecords,
+  VARIANTS, ACTIONS, syncDeviceStatus, subtypeLabel, devicesFor, deviceRecords,
   statusPill, openLayerEl, closeLayer, duplicateRecord, isUniqueViolation, formatDate, cleanDocNumber
 } from "./core.js";
 
@@ -251,15 +251,18 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  const newStatus = ACTION_TO_STATUS[payload.action_type];
-  if (matches.length === 1 && newStatus && matches[0].status !== newStatus) {
-    await db.from("workflow_reb_far").update({ status: newStatus }).eq("id", matches[0].id);
+  // Стан засобу — за останнім за датою записом; при редагуванні — і для засобу зі старого запису
+  const before = id ? state.records.find((record) => record.id === id) : null;
+  await load("records");
+  let warning = "";
+  try {
+    if (await syncDeviceStatus(payload, before)) await load("equipment");
+  } catch (syncError) {
+    warning = ` Стан засобу не оновився: ${syncError.message}`;
   }
-
-  await load("records", "equipment");
   $("eventSave").disabled = false;
   closeLayer();
-  onSaved(id ? "Запис оновлено." : "Подію збережено.");
+  onSaved((id ? "Запис оновлено." : "Подію збережено.") + warning);
 });
 
 // record — редагування наявного запису; device — нова подія для конкретного засобу

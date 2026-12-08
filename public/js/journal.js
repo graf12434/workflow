@@ -2,7 +2,7 @@
 import {
   db, state, $, can, initPage, load, escapeHtml, formatDate, parseDate, localISO, plural, icon,
   setMessage, ACTIONS, HISTORY_ACTIONS, devicesFor, deployedNow, actionPill, loadDisplayNames,
-  openLayerEl, repairWatch, daysLabel, REPAIR_OVERDUE_DAYS, docLabel,
+  openLayerEl, repairWatch, daysLabel, REPAIR_OVERDUE_DAYS, docLabel, syncDeviceStatus,
   devicesWithoutDoc, deployRecord
 } from "./core.js";
 import { openEventForm } from "./event-form.js";
@@ -286,7 +286,14 @@ async function deleteRecord(id) {
     return;
   }
   await load("records");
-  saved("Запис видалено.");
+  // Стан засобу повертається за попереднім записом
+  let warning = "";
+  try {
+    if (await syncDeviceStatus(record)) await load("equipment");
+  } catch (syncError) {
+    warning = ` Стан засобу не оновився: ${syncError.message}`;
+  }
+  saved("Запис видалено." + warning);
 }
 
 async function openHistory(id) {
