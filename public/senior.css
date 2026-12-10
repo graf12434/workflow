@@ -479,8 +479,11 @@ body.has-alert {
 .s-alert {
   display: grid;
   gap: 14px;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
   width: min(100%, 560px);
   max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
   padding: 22px 24px 24px;
   border-top: 6px solid var(--red);
   border-radius: var(--radius);
@@ -533,6 +536,9 @@ body.has-alert {
 
 .s-alert-list {
   display: grid;
+  align-content: start;
+  min-height: 0;
+  overscroll-behavior: contain;
   margin: 0;
   padding: 0;
   overflow-y: auto;
