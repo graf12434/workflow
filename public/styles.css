@@ -3698,3 +3698,98 @@ tbody tr.is-nobr:hover td {
     padding: 16px;
   }
 }
+
+/* ---------- v3.10: історія входів (лише CHIEF) ---------- */
+.logins-dialog {
+  width: min(720px, 100%);
+}
+
+.logins-count {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.logins-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logins-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--panel-strong);
+  font-size: 0.8125rem;
+}
+
+.logins-item.is-weak {
+  border-color: var(--red-line);
+  background: var(--red-soft);
+}
+
+.logins-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.logins-main b {
+  font-size: 0.9375rem;
+}
+
+.logins-role {
+  color: var(--muted);
+}
+
+.logins-tag {
+  padding: 1px 8px;
+  border-radius: var(--r-full);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.logins-tag.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.logins-tag.is-weak {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.logins-time,
+.logins-device {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+}
+
+.logins-time time {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.logins-device span:first-child {
+  color: var(--text);
+}
+
+.logins-ip {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .logins-item {
+    grid-template-columns: 1fr;
+  }
+}

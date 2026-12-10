@@ -167,6 +167,7 @@ const ICON_PATHS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
+  history: '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5M12 7.5V12l3 2"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>'
 };
 
@@ -673,6 +674,9 @@ export async function initPage(onReady) {
     showSignedOut();
     return;
   }
+
+  // Історія входів: записати сеанс (і вхід лише паролем, до коду з телефона). Помилки не заважають
+  db.rpc("log_login").then(() => {}, () => {});
 
   if (!(await requireSecondFactor())) return;
 
