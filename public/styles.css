@@ -3418,3 +3418,283 @@ tbody tr.is-nobr:hover td {
   cursor: default;
   pointer-events: none;
 }
+
+/* ---------- v3.10: повідомлення між адмінами ---------- */
+.msg-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 34px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.msg-button:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.msg-button.has-new {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.msg-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-full);
+  background: var(--amber);
+  color: var(--accent-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.msg-dialog {
+  width: min(560px, 100%);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.msg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.msg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.msg-tab:hover {
+  color: var(--text);
+}
+
+.msg-tab.is-current {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.msg-tab-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--amber);
+  color: var(--accent-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.msg-body {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 120px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.msg-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--panel-strong);
+}
+
+.msg-card.is-new {
+  border-color: var(--amber-line);
+  background: var(--amber-soft);
+}
+
+.msg-card.is-ack {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+}
+
+.msg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 0.8125rem;
+}
+
+.msg-meta time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.msg-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.msg-quote {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.875rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.msg-state {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.msg-state.is-done {
+  color: var(--accent);
+}
+
+.msg-state.is-wait {
+  color: var(--amber);
+}
+
+.msg-state.is-error {
+  color: var(--red);
+}
+
+.msg-recipients {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed var(--line);
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.msg-recipients li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.msg-form {
+  display: grid;
+  gap: 14px;
+}
+
+.msg-form label {
+  display: grid;
+  gap: 6px;
+}
+
+.msg-to {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.msg-to legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.msg-to-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.msg-form .msg-to-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-full);
+  cursor: pointer;
+}
+
+.msg-to-item input {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.msg-form .msg-to-item {
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.msg-to-item:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.msg-count {
+  justify-self: end;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.msg-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.msg-form-foot .message {
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  .msg-dialog {
+    max-height: calc(100vh - 24px);
+    padding: 16px;
+  }
+}

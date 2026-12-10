@@ -6,6 +6,7 @@ import {
   devicesWithoutDoc, deployRecord
 } from "./core.js";
 import { openEventForm } from "./event-form.js";
+import { initMessages } from "./messages.js";
 
 const WEEKDAYS = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
 const AREAS_SHOWN = 6;
@@ -424,4 +425,5 @@ Object.values(filters).forEach((input) => input.addEventListener("input", render
 initPage(async () => {
   await load("records", "equipment", "assets", "areas");
   render();
+  initMessages();
 });

@@ -312,4 +312,4 @@ using (public.get_my_role() = 'admin');
 -- Після створення першого користувача призначте адміністратора:
 -- update public.profiles set role = 'admin' where email = 'your@email.com';
 
--- Після схеми виконайте sql/supabase-harden-security.sql, sql/supabase-harden-v2.5.sql, sql/supabase-require-mfa.sql і sql/supabase-add-senior-role.sql — права й функції закриваються там.
+-- Після схеми виконайте sql/supabase-harden-security.sql, sql/supabase-harden-v2.5.sql, sql/supabase-require-mfa.sql, sql/supabase-add-senior-role.sql, sql/supabase-add-senior-ack.sql і sql/supabase-add-messages.sql (повідомлення між адмінами) — права й функції закриваються там.
