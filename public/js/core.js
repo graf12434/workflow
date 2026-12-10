@@ -675,8 +675,13 @@ export async function initPage(onReady) {
     return;
   }
 
-  // Історія входів: записати сеанс (і вхід лише паролем, до коду з телефона). Помилки не заважають
-  db.rpc("log_login").then(() => {}, () => {});
+  // Історія входів: записати відкриття програми (і вхід лише паролем, до коду з телефона),
+  // а також повернення на вкладку. Помилки не заважають
+  const logVisit = () => db.rpc("log_login").then(() => {}, () => {});
+  logVisit();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") logVisit();
+  });
 
   if (!(await requireSecondFactor())) return;
 

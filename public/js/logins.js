@@ -1,4 +1,4 @@
-// Історія входів (v3.10): кнопка в шапці журналу лише для CHIEF. Дані — з функцій бази
+// Історія входів (v3.10): кнопка в шапці журналу лише для CHIEF. Рядок — одне відкриття програми. Дані — з функцій бази
 // (sql/supabase-add-login-history.sql); хто бачить — вирішує база, не сайт.
 import { db, $, escapeHtml, icon, openLayerEl } from "./core.js";
 
@@ -65,7 +65,7 @@ function mount() {
 function render() {
   const users = new Map();
   rows.forEach((row) => {
-    if (!users.has(row.user_id)) users.set(row.user_id, { name: row.display_name || "Без позивного", count: 0, last: row.signed_in_at });
+    if (!users.has(row.user_id)) users.set(row.user_id, { name: row.display_name || "Без позивного", count: 0 });
     users.get(row.user_id).count += 1;
   });
   const chip = (id, label, count) =>
@@ -82,12 +82,11 @@ function render() {
             <div class="logins-main">
               <b>${escapeHtml(row.display_name || "Без позивного")}</b>
               <span class="logins-role">${escapeHtml(ROLE_LABELS[row.role] || row.role || "")}</span>
-              ${row.active ? '<span class="logins-tag is-active">активний</span>' : ""}
               ${row.aal === "aal2" ? "" : '<span class="logins-tag is-weak" title="Пароль введено, код з телефона — ні">без коду</span>'}
             </div>
             <div class="logins-time">
-              <span>Вхід <time>${when(row.signed_in_at)}</time></span>
-              <span>Активність <time>${when(row.last_seen_at)}</time></span>
+              <span>Відкрив <time>${when(row.opened_at)}</time></span>
+              <span>Остання дія <time>${when(row.last_seen_at)}</time></span>
             </div>
             <div class="logins-device">
               <span title="${escapeHtml(row.user_agent || "")}">${escapeHtml(deviceLabel(row.user_agent))}</span>
